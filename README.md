@@ -27,14 +27,35 @@ from markdown2feishu import FeishuClient
 
 async def main():
     async with FeishuClient() as client:
-        # 推送 Markdown 到飞书文档
+        # 方式一: 推送 Markdown 文件
+        doc = await client.push_file("README.md")
+
+        # 方式二: 推送 Markdown 字符串
         doc = await client.push_markdown(
             content="# Hello World\n\nThis is **bold** text.",
             title="My Document"
         )
+
+        # 指定目标文件夹
+        doc = await client.push_file(
+            "README.md",
+            title="自定义标题",  # 可选，默认使用文件名
+            folder_token="xxxxx"
+        )
+
         print(f"Document URL: {doc.url}")
 
 asyncio.run(main())
+
+# 直接传入凭据 (不使用环境变量)
+async def with_credentials():
+    async with FeishuClient(
+        app_id="cli_xxxxx",
+        app_secret="xxxxx",
+        folder_token="xxxxx",  # 可选
+    ) as client:
+        doc = await client.push_file("README.md")
+        print(f"Document URL: {doc.url}")
 ```
 
 ### CLI
