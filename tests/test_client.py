@@ -29,7 +29,13 @@ class TestFeishuClientInit:
         )
         assert client._config.app_id == "test_id"
 
-    def test_init_missing_credentials_raises(self):
+    def test_init_missing_credentials_raises(self, monkeypatch):
+        # Clear environment variables
+        monkeypatch.delenv("FEISHU_APP_ID", raising=False)
+        monkeypatch.delenv("FEISHU_APP_SECRET", raising=False)
+        # Mock config file loading to return empty
+        monkeypatch.setattr("markdown2feishu.config._load_toml_config", lambda: {})
+
         with pytest.raises(ValueError, match="Missing FEISHU_APP_ID"):
             FeishuClient()
 

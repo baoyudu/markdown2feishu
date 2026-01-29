@@ -27,7 +27,13 @@ def test_load_config_code_params_override_env(monkeypatch):
     assert config.app_secret == "env_secret"
 
 
-def test_load_config_missing_required_raises():
+def test_load_config_missing_required_raises(monkeypatch):
     """Missing required config raises clear error."""
+    # Clear environment variables
+    monkeypatch.delenv("FEISHU_APP_ID", raising=False)
+    monkeypatch.delenv("FEISHU_APP_SECRET", raising=False)
+    # Mock config file loading to return empty
+    monkeypatch.setattr("markdown2feishu.config._load_toml_config", lambda: {})
+
     with pytest.raises(ValueError, match="Missing FEISHU_APP_ID"):
         load_config()

@@ -1,6 +1,7 @@
 # src/markdown2feishu/converter.py
 """Markdown to Feishu blocks converter using mistune."""
 
+import re
 from typing import Any, Dict, List, Optional
 
 import mistune
@@ -10,6 +11,7 @@ from .blocks import (
     create_bullet,
     create_code,
     create_divider,
+    create_equation,
     create_heading,
     create_ordered,
     create_quote,
@@ -19,6 +21,46 @@ from .blocks import (
 )
 
 
+# Custom math plugin for mistune v3
+INLINE_MATH_PATTERN = r'\$[^\$\n]+?\$'
+BLOCK_MATH_PATTERN = r'\$\$\n[\s\S]+?\n\$\$'
+
+
+def parse_inline_math(inline, m, state):
+    """Parse inline math $...$."""
+    # Extract content between $ delimiters
+    text = m.group(0)[1:-1]
+    state.append_token({"type": "inline_math", "raw": text})
+    return m.end()
+
+
+def parse_block_math(block, m, state):
+    """Parse block math $$...$$."""
+    # Extract content between $$ delimiters
+    text = m.group(0)[3:-3].strip()
+    state.append_token({"type": "block_math", "raw": text})
+    return m.end()
+
+
+def math_plugin(md):
+    """Plugin to add math support to mistune v3."""
+    # Register inline math before emphasis to avoid conflicts with $
+    md.inline.register(
+        "inline_math",
+        INLINE_MATH_PATTERN,
+        parse_inline_math,
+        before="emphasis",
+    )
+
+    # Register block math before paragraph
+    md.block.register(
+        "block_math",
+        BLOCK_MATH_PATTERN,
+        parse_block_math,
+        before="list",
+    )
+
+
 class MarkdownConverter:
     """Convert Markdown text to Feishu document blocks."""
 
@@ -26,7 +68,7 @@ class MarkdownConverter:
         """Initialize the converter with mistune parser."""
         self._markdown = mistune.create_markdown(
             renderer="ast",
-            plugins=["strikethrough", "table"],
+            plugins=["strikethrough", "table", math_plugin],
         )
 
     def convert(self, text: str) -> List[Dict[str, Any]]:
@@ -76,6 +118,12 @@ class MarkdownConverter:
             elif token_type == "table":
                 table_block = self._process_table(token)
                 blocks.append(table_block)
+
+            elif token_type == "block_math":
+                # Block math formula $$...$$
+                raw = token.get("raw", "")
+                elements = [create_equation(raw)]
+                blocks.append(create_text(elements))
 
             elif token_type == "blank_line":
                 # Skip blank lines - they don't produce blocks
@@ -182,6 +230,11 @@ class MarkdownConverter:
                 # Images - for now, just show alt text
                 alt = child.get("alt", "")
                 elements.append(create_text_run(f"[Image: {alt}]"))
+
+            elif child_type == "inline_math":
+                # Inline math formula $...$
+                content = child.get("raw", "")
+                elements.append(create_equation(content))
 
         return elements
 
