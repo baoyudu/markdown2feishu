@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 authors = [
-    { name = "Your Name", email = "your@email.com" }
+    { name = "Bao Yu", email = "baoyudu@outlook.com" }
 ]
 keywords = ["markdown", "feishu", "lark", "document", "converter"]
 classifiers = [
@@ -41,9 +41,9 @@ dev = [
 feishu-md = "markdown2feishu.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/yourusername/markdown2feishu"
-Documentation = "https://github.com/yourusername/markdown2feishu#readme"
-Repository = "https://github.com/yourusername/markdown2feishu"
+Homepage = "https://github.com/baoyudu/markdown2feishu"
+Documentation = "https://github.com/baoyudu/markdown2feishu#readme"
+Repository = "https://github.com/baoyudu/markdown2feishu"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/markdown2feishu"]
