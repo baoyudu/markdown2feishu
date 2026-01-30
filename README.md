@@ -1,5 +1,6 @@
 # markdown2feishu
 
+将Markdown格式的文本转换为飞书文档或消息卡片。
 Convert Markdown to Feishu/Lark documents.
 
 ## Features
