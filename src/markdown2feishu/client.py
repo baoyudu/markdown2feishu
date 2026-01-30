@@ -1,6 +1,7 @@
 # src/markdown2feishu/client.py
 """Feishu API client for creating and managing documents."""
 
+import asyncio
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -321,6 +322,8 @@ class FeishuClient:
             return result
 
         # Step 2: Fill cells with content
+        # Small delay to ensure table is fully created
+        await asyncio.sleep(0.1)
         cells = table_data.get("cells", [])
         cell_index = 0
 
@@ -360,11 +363,14 @@ class FeishuClient:
                         ]
                     }
 
-                    await client.post(
+                    cell_response = await client.post(
                         cell_url,
                         headers=headers,
                         json=cell_payload,
                     )
+                    cell_response.raise_for_status()
+                    # Small delay to avoid rate limiting
+                    await asyncio.sleep(0.05)
 
         return result
 
